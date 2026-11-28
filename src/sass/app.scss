@@ -1047,3 +1047,12 @@ body.wst-under .card-wmini .card-wmini__bar{left:0; right:0; bottom:-.9em; heigh
 .tvepg__i-time{opacity:.7}
 .tvepg__i-desc{margin-top:.8em; max-height:20em; overflow:hidden; font-size:.95em; line-height:1.4; opacity:.85}
 .tvepg__err{padding:1em 0; opacity:.8}
+
+/*! tvlive1 */
+.tvepg__mini{display:none}
+.tvepg--live .tvepg__mini{display:block; height:0; padding-bottom:56.25%; margin-bottom:.6em; border-radius:.4em}
+body.tvepg-live{background:transparent!important}
+body.tvepg-full .head, body.tvepg-full .menu{visibility:hidden}
+.tvepg--full{visibility:hidden}
+.tvepg--ov{background:rgba(0,0,0,.6)}
+.tvepg--ov .tvepg__mini{visibility:hidden}

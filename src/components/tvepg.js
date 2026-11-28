@@ -103,10 +103,139 @@ function component(object){
         }
     }
 
+    /*! tvlive1 */
+    let mode = 'list'
+    let ttune
+    let curLive = ''
+    let curCh = null
+
+    function hasLive(){
+        try{ return typeof AndroidJS !== 'undefined' && !!AndroidJS.liveOpen && AndroidJS.liveHas() === true }
+        catch(e){ return false }
+    }
+
+    function rectSend(){
+        let el = colInfo.find('.tvepg__mini')[0]
+
+        if(!el) return false
+
+        let r = el.getBoundingClientRect()
+        let k = window.devicePixelRatio || 1
+
+        if(r.width < 2 || r.height < 2) return false
+
+        try{ AndroidJS.liveRect(Math.round(r.left * k), Math.round(r.top * k), Math.round(r.width * k), Math.round(r.height * k)) }
+        catch(e){ return false }
+
+        return true
+    }
+
+    function tune(c, force){
+        if(!hasLive() || !c) return
+
+        if(!force && curLive === c.id) return
+
+        curLive = c.id
+        curCh = c
+
+        api('/api/stream?id=' + encodeURIComponent(c.id)).then(function(r){
+            if(curLive !== c.id) return
+
+            if(!r || !r.url) return window.Lampa.Noty.show('Поток недоступен')
+
+            $('body').addClass('tvepg-live')
+
+            if(!rectSend()) return
+
+            try{
+                AndroidJS.liveOpen(r.url)
+                AndroidJS.liveFull(mode !== 'list')
+            }
+            catch(e){ window.Lampa.Noty.show('Эфир не запустился') }
+        }).catch(function(){
+            window.Lampa.Noty.show('Сервер ТВ не отвечает')
+        })
+    }
+
+    function tuneSoon(c){
+        if(!hasLive()) return
+
+        clearTimeout(ttune)
+
+        ttune = setTimeout(function(){ tune(c) }, 600)
+    }
+
+    function goFull(c){
+        tune(c)
+
+        mode = 'full'
+
+        $('body').addClass('tvepg-full')
+        html.removeClass('tvepg--ov').addClass('tvepg--full')
+
+        try{ AndroidJS.liveFull(true) }catch(e){}
+
+        Controller.toggle('tvfull')
+    }
+
+    function exitFull(){
+        mode = 'list'
+
+        $('body').removeClass('tvepg-full')
+        html.removeClass('tvepg--full tvepg--ov')
+
+        try{ AndroidJS.liveFull(false) }catch(e){}
+
+        rectSend()
+
+        Controller.toggle('content')
+    }
+
+    function openOv(){
+        mode = 'ov'
+
+        html.removeClass('tvepg--full').addClass('tvepg--ov')
+
+        Controller.toggle('content')
+    }
+
+    function closeOv(){
+        mode = 'full'
+
+        html.removeClass('tvepg--ov').addClass('tvepg--full')
+
+        Controller.toggle('tvfull')
+    }
+
+    function step(d){
+        if(!chans.length) return
+
+        let i = curCh ? chans.findIndex(function(x){ return x.id == curCh.id }) : -1
+        let n = chans[(i + d + chans.length) % chans.length]
+
+        tune(n)
+
+        window.Lampa.Noty.show(n.num + '  ' + n.name)
+    }
+
+    function stopLive(){
+        clearTimeout(ttune)
+
+        curLive = ''
+        mode = 'list'
+
+        $('body').removeClass('tvepg-live tvepg-full')
+        html.removeClass('tvepg--full tvepg--ov')
+
+        if(hasLive()){ try{ AndroidJS.liveStop() }catch(e){} }
+    }
+
     function play(c, p, state){
         let L = window.Lampa
 
         if(p && state == 'next') return L.Noty.show('Передача ещё не началась')
+
+        if(hasLive() && !(p && state == 'past')) return goFull(c)
 
         let q = '/api/stream?id=' + encodeURIComponent(c.id)
 
@@ -116,6 +245,7 @@ function component(object){
             if(!r || !r.url) return L.Noty.show(r && r.error ? 'Архив недоступен: ' + r.error : 'Поток недоступен')
 
             /*! tvplay1 */
+            stopLive()
             L.Player.play({url: r.url, title: (p ? p.title + ' · ' : '') + c.name, iptv: true, launch_player: 'android'})
             if(L.Player.runas) L.Player.runas('')
         }).catch(function(){
@@ -213,6 +343,8 @@ function component(object){
                 upd(scCh, el)
 
                 if(cur !== c) pick(c)
+
+                tuneSoon(c)
             })
 
             el.on('hover:enter', function(){ play(c, false, 'live') })
@@ -266,7 +398,9 @@ function component(object){
     }
 
     this.create = function(){
-        colInfo.html('<div class="tvepg__err hide"></div><div class="tvepg__i-logo"></div><div class="tvepg__i-ch"></div><div class="tvepg__i-title"></div><div class="tvepg__i-time"></div><div class="tvepg__i-desc"></div>')
+        colInfo.html('<div class="tvepg__mini"></div><div class="tvepg__err hide"></div><div class="tvepg__i-logo"></div><div class="tvepg__i-ch"></div><div class="tvepg__i-title"></div><div class="tvepg__i-time"></div><div class="tvepg__i-desc"></div>')
+
+        if(hasLive()) html.addClass('tvepg--live')
 
         colCh.append(grpBtn).append(scCh.render())
         colPr.append(scPr.render())
@@ -293,13 +427,27 @@ function component(object){
     }
 
     this.start = function(){
+        Controller.add('tvfull', {
+            invisible: true,
+            toggle: function(){},
+            left: openOv,
+            right: function(){},
+            enter: openOv,
+            up: function(){ step(-1) },
+            down: function(){ step(1) },
+            back: exitFull
+        })
+
+        if(cur && hasLive()) tune(cur, true)
+
         Controller.add('content', {
             link: this,
             invisible: true,
             toggle: function(){ focusOn(focusCol) },
             left: function(){
                 if(focusCol == 'pr') focusOn('ch')
-                else Controller.toggle('menu')
+                else if(last.ch === grpBtn){ if(mode == 'ov') closeOv(); else Controller.toggle('menu') }
+                else chooseGroup()
             },
             right: function(){
                 if(focusCol == 'ch' && colPr.find('.selector').length) focusOn('pr')
@@ -312,16 +460,17 @@ function component(object){
                 if(Navigator.canmove('down')) Navigator.move('down')
             },
             back: function(){
-                Activity.backward()
+                if(mode == 'ov') closeOv()
+                else Activity.backward()
             }
         })
 
         Controller.toggle('content')
     }
 
-    this.pause = function(){}
+    this.pause = function(){ stopLive() }
 
-    this.stop = function(){}
+    this.stop = function(){ stopLive() }
 
     this.render = function(){
         return html
@@ -331,6 +480,7 @@ function component(object){
         clearTimeout(tpick)
         clearTimeout(tdesc)
 
+        stopLive()
         scCh.destroy()
         scPr.destroy()
 
