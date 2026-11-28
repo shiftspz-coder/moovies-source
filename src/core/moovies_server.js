@@ -159,6 +159,33 @@ function initAddr(){
     setInterval(paint, 1000)
 }
 
+function initTv(){
+    let L = window.Lampa
+    const DEF = 'http://192.168.1.143:8780'
+    function cur(){ return (L.Storage.get('tvepg_url', '') || '').trim() || DEF }
+    function paint(){
+        let d = document.querySelector('[data-name="moovies_tvaddr1"] .settings-param__descr')
+        if(d) d.textContent = cur()
+    }
+    L.SettingsApi.addParam({
+        component: 'moovies_server',
+        param: {name: 'moovies_tvaddr1', type: 'button'},
+        field: {name: 'Адрес сервера ТВ', description: cur()},
+        onRender: function(){ paint() },
+        onChange: function(){
+            let en = L.Controller.enabled().name
+            L.Controller.toggle(en)
+            L.Input.edit({title: 'Адрес сервера ТВ', value: cur(), free: true}, function(v){
+                v = (v || '').trim().replace(/\/+$/, '')
+                if(!v) v = DEF
+                L.Storage.set('tvepg_url', v)
+                L.Noty.show('Адрес сервера ТВ: ' + v)
+                paint()
+            })
+        }
+    })
+}
+
 function initCache(){
     let L = window.Lampa, cur = {}
     let base = function(){ let a = L.Storage.get('torrserver_url', '') || '127.0.0.1:8090'; return /^https?:/.test(a) ? a : 'http://' + a }
@@ -229,6 +256,7 @@ let timer = setInterval(function(){
         clearInterval(timer)
         try{ init() }catch(e){}
         try{ initAddr() }catch(e){}
+        try{ initTv() }catch(e){}
         try{ initCache() }catch(e){}
         try{ initLs() }catch(e){}
         try{ initTs() }catch(e){}

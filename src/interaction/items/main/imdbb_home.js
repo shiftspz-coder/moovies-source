@@ -5,6 +5,7 @@ import ovx from '../../../utils/imdbb_ov'
 import '../../../utils/imdbb_lgdark'
 import '../../../utils/imdbb_lgtx'
 import '../../../utils/imdbb_rus'
+import '../../../utils/imdbb_tv'
 import KP from '../../../utils/kp'
 
 const HKEY = 'imdbb_hd3'

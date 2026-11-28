@@ -1015,3 +1015,35 @@ body.wst-side .card-wmini .card-wmini__bar>div{position:absolute; left:0; bottom
 body.wst-top .card-wmini .card-wmini__bar{bottom:auto; top:.6em; height:.3em}
 body.wst-under .card-wmini{overflow:visible}
 body.wst-under .card-wmini .card-wmini__bar{left:0; right:0; bottom:-.9em; height:.35em; background:rgba(255,255,255,.3)}
+/*! tvepg1 */
+.tvepg{display:flex; height:100%; box-sizing:border-box; padding-right:1em}
+.tvepg__col{box-sizing:border-box; height:100%; position:relative}
+.tvepg__ch{width:36%; padding-right:.6em}
+.tvepg__pr{width:34%; padding:0 .6em}
+.tvepg__info{width:30%; padding-left:.6em}
+.tvepg__ch .scroll{height:calc(100% - 3.4em)!important}
+.tvepg__pr .scroll{height:100%!important}
+.tvepg__grp{padding:.7em 1em; margin-bottom:.5em; border-radius:.4em; background:rgba(255,255,255,.08); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tvepg__grp.focus{background:#fff; color:#000}
+.tvepg__chan{display:flex; align-items:center; padding:.5em .6em; margin-bottom:.2em; border-radius:.4em}
+.tvepg__chan.focus{background:#fff; color:#000}
+.tvepg__num{flex:none; width:2.6em; opacity:.6}
+.tvepg__txt{flex-grow:1; min-width:0}
+.tvepg__name{font-size:1.05em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tvepg__now{font-size:.85em; opacity:.7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.tvepg__bar{height:.2em; margin-top:.3em; border-radius:.1em; background:rgba(128,128,128,.35)}
+.tvepg__bar>div{height:100%; border-radius:.1em; background:#f5c518}
+.tvepg__arch{flex:none; margin-left:.5em; font-size:.7em; opacity:.6}
+.tvepg__day{padding:.6em .6em .3em; font-size:.9em; opacity:.6}
+.tvepg__prog{display:flex; padding:.45em .6em; border-radius:.4em}
+.tvepg__prog.focus{background:#fff; color:#000}
+.tvepg__t{flex:none; width:3.6em; opacity:.7}
+.tvepg__prog--past{opacity:.55}
+.tvepg__prog--live .tvepg__t{color:#f5c518}
+.tvepg__prog--live.focus .tvepg__t{color:#a67c00}
+.tvepg__i-logo{height:4em; margin-bottom:.6em; background:center/contain no-repeat}
+.tvepg__i-ch{font-size:.95em; opacity:.7}
+.tvepg__i-title{margin:.3em 0; font-size:1.4em}
+.tvepg__i-time{opacity:.7}
+.tvepg__i-desc{margin-top:.8em; max-height:20em; overflow:hidden; font-size:.95em; line-height:1.4; opacity:.85}
+.tvepg__err{padding:1em 0; opacity:.8}
