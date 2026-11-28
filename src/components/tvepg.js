@@ -115,7 +115,9 @@ function component(object){
         api(q).then(function(r){
             if(!r || !r.url) return L.Noty.show(r && r.error ? 'Архив недоступен: ' + r.error : 'Поток недоступен')
 
-            L.Player.play({url: r.url, title: (p ? p.title + ' · ' : '') + c.name})
+            /*! tvplay1 */
+            L.Player.play({url: r.url, title: (p ? p.title + ' · ' : '') + c.name, iptv: true, launch_player: 'android'})
+            if(L.Player.runas) L.Player.runas('')
         }).catch(function(){
             L.Noty.show('Сервер ТВ не отвечает')
         })
