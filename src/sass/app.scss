@@ -1056,3 +1056,6 @@ body.tvepg-full .head, body.tvepg-full .menu{visibility:hidden}
 .tvepg--full{visibility:hidden}
 .tvepg--ov{background:rgba(0,0,0,.6)}
 .tvepg--ov .tvepg__mini{visibility:hidden}
+/*! tvlive2 */
+body.tvepg-live .background{display:none!important}
+html{background:transparent}
