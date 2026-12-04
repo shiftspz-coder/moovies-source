@@ -216,7 +216,7 @@ function initCache(){
             }
         })
     }
-    mk('moovies_tscache', 'Размер кэша', 'CacheSize', [64, 100, 200, 300, 400, 600, 800, 1024].map(m => m * 1048576), b => b >= 1073741824 ? (b / 1073741824) + ' ГБ' : Math.round(b / 1048576) + ' МБ')
+    mk('moovies_tscache', 'Размер кэша', 'CacheSize', [64, 100, 200, 300, 400, 600, 800, 1024, 1229, 1536, 2048].map(m => m * 1048576), b => b >= 1073741824 ? (Math.round(b / 107374182.4) / 10 + '').replace('.', ',') + ' ГБ' : Math.round(b / 1048576) + ' МБ')
     mk('moovies_tspre', 'Предзагрузка кэша', 'PreloadCache', [20, 40, 60, 80], v => v + ' %')
     mk('moovies_tsconn', 'Лимит соединений', 'ConnectionsLimit', [25, 50, 75, 100], v => String(v))
     try{
