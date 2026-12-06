@@ -792,7 +792,7 @@ trigger('adult_content_view', false)
 /**
  * Добовляем поля
  */
-select('jackett_url','','https://jr.maxvol.pro https://jacred.su https://lampa.app https://crab.rip https://jac.red https://jac-red.ru')
+select('jackett_url','','https://jr.maxvol.pro https://jacred.su https://lampa.app https://crab.rip')
 select('jackett_key','','')
 select('jackett_url_two','','')
 select('jackett_key_two','','')
