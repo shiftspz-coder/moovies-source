@@ -676,6 +676,12 @@ html body.imdbb-compact .full-start-new__rate-line > .imdbb-meta.imdbb-fav{
 }
 html body .imdbb-meta.imdbb-fav{ padding:0!important; }
 
+/*! imdbb-rx1 */
+html body[class][class] .imdbb-hero__pl>span.imdbb-hero__rx{border:0!important; background:none!important; padding:0!important; box-shadow:none!important; display:inline-flex!important; align-items:center!important; gap:.8em!important}
+html body .imdbb-rx__i{display:inline-flex; align-items:center; gap:.3em; white-space:nowrap}
+html body .imdbb-rx__i img{width:1.3em; height:1.3em; display:block}
+html body .imdbb-rx__i b{font-weight:500; color:rgba(255,255,255,.9)}
+
 /*! imdbb-hero-noshrink */
 html body .imdbb-home>.imdbb-hero > *,
 html body .imdbb-hero__d{ flex-shrink:0!important; }

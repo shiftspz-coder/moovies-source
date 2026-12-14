@@ -1,4 +1,4 @@
-import {metaHtml, subLine, HERO_HTML, cert, stFill} from './imdbb_info'
+import {metaHtml, subLine, HERO_HTML, cert, stFill, rxFill, rxGet} from './imdbb_info'
 import {lgcached, lgput} from '../../card/module/ratting'
 import Utils from '../../../utils/utils'
 import ovx from '../../../utils/imdbb_ov'
@@ -217,20 +217,22 @@ export default function(main){
                 let qq = el.querySelector('.imdbb-q')
                 if(qq) qh = qq.innerHTML
             }
-            q('.imdbb-hero__meta').innerHTML = metaHtml(d, info, {rate: rate, ql: qh, ct: info ? cert(info, kind) : ''}); stFill(q('.imdbb-hero__st'), info)
+            q('.imdbb-hero__meta').innerHTML = metaHtml(d, info, {rate: rate, ql: qh, ct: info ? cert(info, kind) : '', rx: rxGet(kind, d.id)}); stFill(q('.imdbb-hero__st'), info)
             try{
                 let kpk = kind + ':' + d.id
 
                 q('.imdbb-hero__meta').setAttribute('data-kpk', kpk)
 
-                if(rate && localStorage.getItem('imdbb_kp_both') === 'true') KP.rating(d, kind, function(v){ try{ let m2 = q('.imdbb-hero__meta'); if(!v || !m2 || m2.getAttribute('data-kpk') !== kpk) return; m2.innerHTML = metaHtml(d, info, {rate: rate, kp2: v.toFixed(1), ql: qh, ct: info ? cert(info, kind) : ''}) }catch(e){} })
+                rxFill(q('.imdbb-hero__meta'), d, kind, kpk)
+
+                if(rate && localStorage.getItem('imdbb_kp_both') === 'true') KP.rating(d, kind, function(v){ try{ let m2 = q('.imdbb-hero__meta'); if(!v || !m2 || m2.getAttribute('data-kpk') !== kpk) return; m2.innerHTML = metaHtml(d, info, {rate: rate, kp2: v.toFixed(1), ql: qh, ct: info ? cert(info, kind) : '', rx: rxGet(kind, d.id)}) }catch(e){} })
                 if(!rate && KP.isRu(d, info)) KP.rating(d, kind, function(v){
                     try{
                         let mm = q('.imdbb-hero__meta')
 
                         if(!v || !mm || mm.getAttribute('data-kpk') !== kpk || mm.querySelector('.imdbb-hero__rv')) return
 
-                        mm.innerHTML = metaHtml(d, info, {rate: '', kp: v.toFixed(1), ql: qh, ct: info ? cert(info, kind) : ''})
+                        mm.innerHTML = metaHtml(d, info, {rate: '', kp: v.toFixed(1), ql: qh, ct: info ? cert(info, kind) : '', rx: rxGet(kind, d.id)})
                     }
                     catch(e){}
                 })

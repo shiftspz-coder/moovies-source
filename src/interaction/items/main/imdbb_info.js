@@ -1,4 +1,6 @@
 import Utils from '../../../utils/utils'
+import Api from '../../../core/api/api'
+import Storage from '../../../core/storage/storage'
 const MAP = {US:'США',GB:'Великобритания',RU:'Россия',FR:'Франция',DE:'Германия',JP:'Япония',KR:'Южная Корея',CA:'Канада',CN:'Китай',IN:'Индия',ES:'Испания',IT:'Италия',AU:'Австралия',SE:'Швеция',TR:'Турция',UA:'Украина',BR:'Бразилия',MX:'Мексика',PL:'Польша',DK:'Дания',NO:'Норвегия',IE:'Ирландия',NL:'Нидерланды',BE:'Бельгия',HK:'Гонконг',TH:'Таиланд'}
 
 function esc(s){ return String(s || '').replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c] }) }
@@ -7,7 +9,7 @@ function vv(x){ let n = parseFloat(x); return n > 0 ? Math.min(10, n) : 0 }
 
 export const HERO_HTML = '<div class="imdbb-hero__logo"></div><div class="imdbb-hero__tag"></div><div class="imdbb-hero__meta"></div><div class="imdbb-hero__s"></div><div class="imdbb-hero__d"></div><div class="imdbb-hero__st"></div>'
 
-function mg(ps){
+function mg(ps, rx){
     if(!ps.length) return ''
     let r = '', pl = '', tx = [], g = '', sl = ''
     ps.forEach(function(x){
@@ -25,7 +27,7 @@ function mg(ps){
         r = ''
     }
     if(sl && r){ let n = (pl ? 1 : 0) + (tx.length ? 1 : 0) + (g ? 1 : 0) + 1; if(n > 1) r = r.replace('<span class="imdbb-hero__r"', '<span class="imdbb-hero__r" data-rn="' + n + '"') }
-    return r + (tx.length ? '<span class="imdbb-hero__tx">' + tx.join('<em class="imdbb-dot">·</em>') + '</span>' : '') + g + sl + (pl ? '<span class="imdbb-hero__pl">' + pl + '</span>' : '')
+    return r + (tx.length ? '<span class="imdbb-hero__tx">' + tx.join('<em class="imdbb-dot">·</em>') + '</span>' : '') + g + sl + (pl || rx ? '<span class="imdbb-hero__pl">' + pl + (rx || '') + '</span>' : '')
 }
 
 // o: {rate: '7.6' строкой, ql: html значка качества (запасной), ct: возраст}
@@ -51,7 +53,7 @@ export function metaHtml(d, info, o){
     }
     let sl0 = subLine(d, info, !!(o.rate && o.kp2))
     if(sl0) parts.push('<span class="imdbb-hero__sl">' + esc(sl0) + '</span>')
-    return mg(parts)
+    return mg(parts, o.rx)
 }
 
 export function stFill(el, info){
@@ -80,6 +82,68 @@ export function stFill(el, info){
         let done = function(){ if(el.__imdbbSt === key) el.classList.remove('imdbb-st--w') }
         imgs.forEach(function(i){ let f = function(){ left--; if(left <= 0) done() }; i.addEventListener('load', f); i.addEventListener('error', f) })
         setTimeout(done, 1200)
+    }
+    catch(e){}
+}
+
+const RXC = {}
+let rxT = 0
+
+function rxOn(){
+    try{ return !!Storage.field('card_interfice_reactions') && !(window.lampa_settings && window.lampa_settings.disable_features && window.lampa_settings.disable_features.reactions) }
+    catch(e){ return false }
+}
+
+function rxBuild(list){
+    let h = ''
+    list.filter(function(r){ return r && r.type && r.counter > 0 }).sort(function(a, b){ return b.counter - a.counter }).slice(0, 5).forEach(function(r){
+        h += '<span class="imdbb-rx__i"><img alt="" src="' + esc(Utils.cubUrl('/img/reactions/' + r.type + '.svg')) + '"><b>' + esc(Utils.bigNumberToShort(r.counter)) + '</b></span>'
+    })
+    return h ? '<span class="imdbb-hero__rx">' + h + '</span>' : ''
+}
+
+export function rxGet(kind, id){
+    let c = RXC[kind + '_' + id]
+    return c && c.e > Date.now() && rxOn() ? c.h : ''
+}
+
+export function rxFill(meta, d, kind, kpk){
+    try{
+        clearTimeout(rxT)
+        if(!meta || !rxOn()) return
+        let k = kind + '_' + d.id
+        let put = function(){
+            try{
+                if(meta.getAttribute('data-kpk') !== kpk || !meta.children.length) return
+                let old = meta.querySelector('.imdbb-hero__rx')
+                let h = rxGet(kind, d.id)
+                if(!h){ if(old) old.remove(); return }
+                if(old) return
+                let t = document.createElement('div')
+                t.innerHTML = h
+                let node = t.firstChild
+                node.setAttribute('data-new', '1')
+                let pl = meta.querySelector('.imdbb-hero__pl:not([data-favonly])')
+                if(!pl){ pl = document.createElement('span'); pl.className = 'imdbb-hero__pl'; meta.appendChild(pl) }
+                let fav = null
+                for(let i = 0; i < pl.children.length; i++) if(pl.children[i].classList.contains('imdbb-hero__fav')) fav = pl.children[i]
+                pl.insertBefore(node, fav)
+            }
+            catch(e){}
+        }
+        let c = RXC[k]
+        if(c && c.e > Date.now()){ put(); return }
+        rxT = setTimeout(function(){
+            try{
+                if(meta.getAttribute('data-kpk') !== kpk) return
+                Api.sources.cub.reactionsGet({method: kind, id: d.id}, function(j){
+                    let h = rxBuild((j && j.result) || [])
+                    RXC[k] = {h: h, e: Date.now() + (h ? 6e5 : 6e4)}
+                    put()
+                })
+            }
+            catch(e){}
+        }, 500)
     }
     catch(e){}
 }
